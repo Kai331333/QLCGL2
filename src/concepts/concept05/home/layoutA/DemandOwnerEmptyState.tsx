@@ -31,13 +31,9 @@ export function DemandOwnerEmptyPortfolio() {
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-end justify-between gap-2">
-        <h2 className={a04.sectionTitle}>项目动态</h2>
-      </div>
-
       <Empty
         className={cn(
-          'mt-1 min-h-0 flex-1 justify-center gap-5 border-0 bg-transparent p-4 md:p-6',
+          'min-h-0 flex-1 justify-center gap-5 border-0 bg-transparent p-4 md:p-6',
           'items-center',
         )}
       >

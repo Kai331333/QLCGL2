@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Project } from '@/data/types'
-import { getStageActivities } from '@/data/stageActivity'
 import { getStage } from '@/data/stages'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -15,7 +14,6 @@ import {
   addFeasibilityNote,
   approveFeasibility,
   getConcept05Project,
-  isSessionCreatedProject,
   rejectFeasibility,
   removeDemandDocument,
   removeFeasibilityNote,
@@ -24,15 +22,7 @@ import {
   useDemandBucket,
 } from '@/concepts/concept05/roleJourney/projectStore'
 import { useConcept05Role } from '@/concepts/concept05/roleJourney/roleStore'
-import { StageActivityScroll } from '../layoutA/StageActivityScroll'
-import { DemandActivityPanel } from '../demandPilot/DemandActivityPanel'
-import {
-  filterActivitiesForStage,
-  getDemandPilotDocuments,
-  getDemandPilotParticipants,
-  mergeDemandActivities,
-} from '../demandPilot/demandPilotData'
-import { useDemandPilotState } from '../demandPilot/demandPilotStore'
+import { getDemandPilotDocuments } from '../demandPilot/demandPilotData'
 import { DemandDocumentList } from '../demandPilot/DemandDocumentList'
 import { StageAdvanceNotice } from '../layoutA/StageAdvanceNotice'
 import { cn } from '@/lib/utils'
@@ -53,11 +43,8 @@ const CONCLUSION_OPTIONS = [
 const COMMERCE_DEMO_NOTES =
   '已完成法务意见确认，当前准入路径可行，建议按既定合作范围推进。'
 
-const LEFT_W = 300
-
 /**
- * Feasibility stage — same shell as demand (left timeline · right canvas).
- * Right canvas: assessment fields (conclusion / legal archive / notes), C05 styling.
+ * Feasibility stage — assessment canvas (conclusion / legal archive / notes).
  */
 export function FeasibilityCollaborationPilot({ project: projectProp }: { project: Project }) {
   const role = useConcept05Role()
@@ -68,7 +55,6 @@ export function FeasibilityCollaborationPilot({ project: projectProp }: { projec
   const stage = project.stages.find((s) => s.id === 'feasibility')!
   const meta = getStage('feasibility')
   const bucket = useDemandBucket(project.id)
-  const pilot = useDemandPilotState(project.id)
   const workMode = isFeasibilityWorkMode(project)
   const commerceView = isRegionalCommerceRole()
   const [banner, setBanner] = useState<string | null>(null)
@@ -105,7 +91,6 @@ export function FeasibilityCollaborationPilot({ project: projectProp }: { projec
   }, [feasibility?.noteEntries, notes, project.id, role.actorName])
   const legalDocIds = feasibility?.legalDocIds ?? []
 
-  const participants = useMemo(() => getDemandPilotParticipants(project), [project])
   const documents = useMemo(
     () => getDemandPilotDocuments(project.id),
     [project.id, bucket.documents],
@@ -117,24 +102,6 @@ export function FeasibilityCollaborationPilot({ project: projectProp }: { projec
   const commerceConclusionLabel =
     conclusion === '不通过' ? '不通过并退回' : '同意并通过'
   const commerceNotes = notes.trim() || (commerceView ? COMMERCE_DEMO_NOTES : '')
-  const baseActivities = useMemo(
-    () =>
-      isSessionCreatedProject(project.id)
-        ? []
-        : getStageActivities(project.id, 'feasibility', stage.status),
-    [project.id, stage.status],
-  )
-  const activities = useMemo(
-    () =>
-      filterActivitiesForStage(
-        mergeDemandActivities(project.id, baseActivities, [
-          ...bucket.activities,
-          ...pilot.activities,
-        ]),
-        'feasibility',
-      ),
-    [project.id, baseActivities, bucket.activities, pilot.activities],
-  )
   const statusLabel = stage.progressLabel || stage.status
   const badgeText = statusLabel === '已完成' ? '已完成' : '进行中'
 
@@ -179,30 +146,6 @@ export function FeasibilityCollaborationPilot({ project: projectProp }: { projec
   return (
     <>
       <div className="relative flex h-full min-h-0 flex-1 overflow-hidden bg-white">
-        <aside
-          className="flex h-full min-h-0 shrink-0 flex-col overflow-hidden border-r border-[#E8ECF0] pl-5 pr-0"
-          style={{ width: LEFT_W, minWidth: LEFT_W }}
-        >
-          <div className="flex min-h-0 flex-1 flex-col pt-3 pb-3">
-            <div className="mb-3 flex shrink-0 items-center gap-2 pr-3">
-              <h3 className="text-[11px] font-semibold tracking-wide text-[#A1A1AA]">阶段动态</h3>
-            </div>
-            <StageActivityScroll>
-              <DemandActivityPanel
-                activities={activities}
-                documents={documents}
-                stageInProgress={stage.status !== '已完成'}
-                replyContext={{
-                  projectId: project.id,
-                  projectName: project.name,
-                  participants,
-                  stageId: 'feasibility',
-                }}
-              />
-            </StageActivityScroll>
-          </div>
-        </aside>
-
         <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-6 pt-5 pb-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-[16px] font-semibold leading-6 text-[#262626]">{meta.name}</h2>

@@ -16,10 +16,9 @@ import { cn } from '@/lib/utils'
 import { useLayoutA } from './LayoutAContext'
 import { LayoutALifecycleRow, LayoutAStageHeader } from './LayoutALifecycleRow'
 import { HomeCompactGantt } from './HomeCompactGantt'
-import { HomeCompactProjectList } from './HomeCompactProjectList'
 import { a04, ownershipColStyle } from './tokens'
 
-export type HomePortfolioViewId = 'lifecycle' | 'density' | 'timeline' | 'list'
+export type HomePortfolioViewId = 'lifecycle' | 'density' | 'timeline'
 
 function usePrefersReducedMotion() {
   return useMemo(() => {
@@ -170,9 +169,6 @@ export function HomePortfolioActiveView({ view }: { view: HomePortfolioViewId })
       break
     case 'timeline':
       body = <HomeCompactGantt />
-      break
-    case 'list':
-      body = <HomeCompactProjectList />
       break
     default:
       body = <LifecycleHomeView />

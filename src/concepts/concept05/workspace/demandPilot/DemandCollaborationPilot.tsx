@@ -8,7 +8,6 @@ import {
   showsIncludeIndicatorCalc,
   readProjectFlow,
 } from '@/concepts/concept05/roleJourney/FlowConfigDialog'
-import { getStageActivities } from '@/data/stageActivity'
 import { Button } from '@/components/ui/button'
 import { Check } from '@/icons/lucide'
 import { Input } from '@/components/ui/input'
@@ -33,7 +32,6 @@ import {
   getConcept05Project,
   removeDemandDocument,
   returnDemandForSupplement,
-  isSessionCreatedProject,
   saveTerminalFlowConfig,
   updateDemandWorkspaceInfo,
   useConcept05Project,
@@ -43,23 +41,13 @@ import {
 } from '@/concepts/concept05/roleJourney/projectStore'
 import { useConcept05Role } from '@/concepts/concept05/roleJourney/roleStore'
 import { cn } from '@/lib/utils'
-import { StageActivityScroll } from '../layoutA/StageActivityScroll'
-import {
-  filterActivitiesForStage,
-  getDemandPilotDocuments,
-  getDemandPilotParticipants,
-  mergeDemandActivities,
-} from './demandPilotData'
-import { useDemandPilotState } from './demandPilotStore'
+import { getDemandPilotDocuments } from './demandPilotData'
 import { DemandDocumentList } from './DemandDocumentList'
-import { DemandActivityPanel } from './DemandActivityPanel'
 import { SubmitDemandConfirmPopover } from './SubmitDemandConfirmPopover'
-
-const LEFT_W = 300
 
 /**
  * Concept 05 Layout A — 需求发起：
- * 阶段节点由页面顶部 LifecycleRail 展示（同其他阶段）；本区为左动态 / 右表单.
+ * 阶段节点由页面顶部 LifecycleRail 展示；本区为工作表单.
  */
 export function DemandCollaborationPilot({ project: projectProp }: { project: Project }) {
   const role = useConcept05Role()
@@ -89,28 +77,6 @@ export function DemandCollaborationPilot({ project: projectProp }: { project: Pr
     () => allDocuments.filter((doc) => terminalIds.has(doc.id)),
     [allDocuments, bucket.meta?.terminalVerificationDocIds],
   )
-  const participants = useMemo(() => getDemandPilotParticipants(project), [project])
-  const pilot = useDemandPilotState(project.id)
-  const baseActivities = useMemo(
-    () =>
-      isSessionCreatedProject(project.id)
-        ? []
-        : getStageActivities(project.id, stageId, stage.status),
-    [project.id, stage.status],
-  )
-  const activities = useMemo(
-    () =>
-      filterActivitiesForStage(
-        mergeDemandActivities(project.id, baseActivities, [
-          ...bucket.activities,
-          ...pilot.activities,
-        ]),
-        'demand',
-        // 商务（王悦）不展示「归档了来源邮件」这一条.
-      ).filter((item) => !(commerceView && item.kind === 'source_email_archived')),
-    [project.id, baseActivities, bucket.activities, pilot.activities, commerceView],
-  )
-
   const [handoffOpen, setHandoffOpen] = useState(false)
   const [returnOpen, setReturnOpen] = useState(false)
   const [returnReason, setReturnReason] = useState('')
@@ -199,31 +165,6 @@ export function DemandCollaborationPilot({ project: projectProp }: { project: Pr
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 overflow-hidden bg-white">
-      {/* 左阶段动态 + 右工作区；阶段节点在页面顶部 LifecycleRail（图2） */}
-      <aside
-        className="flex h-full min-h-0 shrink-0 flex-col overflow-hidden border-r border-[#E8ECF0] pl-5 pr-0"
-        style={{ width: LEFT_W, minWidth: LEFT_W }}
-      >
-          <div className="flex min-h-0 flex-1 flex-col pt-3">
-            <div className="mb-3 flex shrink-0 items-center gap-2 pr-3">
-              <h3 className="text-[11px] font-semibold tracking-wide text-[#A1A1AA]">阶段动态</h3>
-            </div>
-            <StageActivityScroll>
-              <DemandActivityPanel
-                activities={activities}
-                documents={allDocuments}
-                stageInProgress={stage.status !== '已完成'}
-                replyContext={{
-                  projectId: project.id,
-                  projectName: project.name,
-                  participants,
-                  stageId: 'demand',
-                }}
-              />
-            </StageActivityScroll>
-          </div>
-      </aside>
-
       <main
         className={cn(
           'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',

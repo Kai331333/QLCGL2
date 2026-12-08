@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { GitBranch, List } from '@/icons/lucide'
+import { GitBranch } from '@/icons/lucide'
 import { cn } from '@/lib/utils'
 import type { HomePortfolioViewId } from './HomePortfolioViews'
 
@@ -9,10 +9,7 @@ const VIEWS: Array<{
   id: HomePortfolioViewId
   label: string
   Icon: typeof GitBranch
-}> = [
-  { id: 'lifecycle', label: '项目全景', Icon: GitBranch },
-  { id: 'list', label: '项目列表', Icon: List },
-]
+}> = [{ id: 'lifecycle', label: '项目全景', Icon: GitBranch }]
 
 /** ReUI ButtonGroup — floating Tooltip only (delayed; no layout text). */
 export function HomePortfolioViewSwitcher({

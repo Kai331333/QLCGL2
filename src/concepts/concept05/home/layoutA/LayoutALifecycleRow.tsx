@@ -24,7 +24,7 @@ import {
   nodeTone,
   type RailTone,
 } from './lifecycleRailVisual'
-import { LifecycleTooltipPanel, ProgressIndicator } from './primitives'
+import { LifecycleTooltipPanel } from './primitives'
 import {
   cycleSortDir,
   SortableColumnHeader,
@@ -109,10 +109,7 @@ export function LayoutALifecycleRow({ project }: { project: Project }) {
         className="min-w-0 pr-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002D54]/25 focus-visible:ring-offset-1"
       >
         <div className={cn('truncate', a04.itemTitle)}>{project.name}</div>
-        <div className="mt-1.5 flex flex-nowrap items-center gap-1 overflow-hidden">
-          <span className={cn('shrink-0', a04.meta)}>{project.region}</span>
-          <ProgressIndicator value={project.progress} compact className="ml-0.5" />
-        </div>
+        <div className={cn('mt-1.5 truncate', a04.meta)}>{project.region}</div>
       </button>
 
       {/* Portfolio Lifecycle Rail — match style sheet: green check / blue current / gray todo */}

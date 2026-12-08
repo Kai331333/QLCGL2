@@ -2,12 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Project, StageId } from '@/data/types'
 import { getStage } from '@/data/stages'
-import {
-  compareActivitiesByTime,
-  getStageActivities,
-  getStageOutcomeSummary,
-  getStageSubsteps,
-} from '@/data/stageActivity'
+import { getStageOutcomeSummary, getStageSubsteps } from '@/data/stageActivity'
 import { MetaRow, ReadonlyMark, SectionLabel } from '../shared'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -24,7 +19,6 @@ import {
   endProject,
   getConcept05Project,
   isProjectEnded,
-  isSessionCreatedProject,
   requestStageSupplement,
   saveTerminalFlowConfig,
   submitApprovalStage,
@@ -52,11 +46,8 @@ import {
   PolicyFilePanel,
   RebateCalcPanel,
   TerminalRelationPanel,
-  TerminalVerificationRail,
 } from '../process/ProcessStagePanels'
 import { StageAdvanceNotice } from './StageAdvanceNotice'
-import { StageActivityScroll } from './StageActivityScroll'
-import { StageActivityTimeline } from './StageActivityTimeline'
 import { StageWorkspaceShell } from './StageWorkspaceShell'
 import { SubStageProgress } from './SubStageProgress'
 import { AgreementSignPanel } from './AgreementSignPanel'
@@ -87,24 +78,6 @@ export function LayoutAStageDetail({
 }) {
   const stage = project.stages.find((s) => s.id === stageId)!
   const bucket = useDemandBucket(project.id)
-  const activities = [
-    ...bucket.activities
-      .filter((item) => item.stageId === stageId)
-      .map((item) => ({
-        id: item.id,
-        projectId: item.projectId,
-        stageId,
-        timestamp: item.timestamp,
-        sortKey: item.sortKey,
-        actor: item.actor,
-        action: item.action,
-        outcome: item.result,
-        relatedRecord: item.related,
-      })),
-    ...(isSessionCreatedProject(project.id)
-      ? []
-      : getStageActivities(project.id, stageId, stage.status)),
-  ].sort(compareActivitiesByTime)
   const meta = getStage(stageId)
   const outcome = getStageOutcomeSummary(project.id, stageId, stage)
   const substeps = getStageSubsteps(project.id, stageId, stage)
@@ -118,7 +91,6 @@ export function LayoutAStageDetail({
   const [supplementNote, setSupplementNote] = useState('')
   const [advanceOpen, setAdvanceOpen] = useState(false)
   const [advanceNotice, setAdvanceNotice] = useState({ nextStageName: '', handedTo: '' })
-  const [terminalLogOpen, setTerminalLogOpen] = useState(false)
   const [terminalFlowConfirmOpen, setTerminalFlowConfirmOpen] = useState(false)
   const [advanceFlowSelected, setAdvanceFlowSelected] = useState<StageId[]>([])
   const [advanceIncludeIndicator, setAdvanceIncludeIndicator] = useState(false)
@@ -461,20 +433,7 @@ export function LayoutAStageDetail({
         </div>
         )
       }
-      left={
-        stageId === 'contract' ? null : stageId === 'terminal' ? (
-          <TerminalVerificationRail
-            projectId={project.id}
-            onOpenActivity={() => setTerminalLogOpen(true)}
-          />
-        ) : (
-          <div className="flex min-h-0 flex-1 flex-col pt-3">
-            <StageActivityScroll className="pt-0.5">
-              <StageActivityTimeline activities={activities} />
-            </StageActivityScroll>
-          </div>
-        )
-      }
+      left={null}
       canvas={
         <div className={cn('space-y-5', stageId === 'terminal' ? 'pt-5' : 'pt-3')}>
           {stageId === 'terminal' ? (
@@ -608,21 +567,6 @@ export function LayoutAStageDetail({
         nextStageName={advanceNotice.nextStageName}
         handedTo={advanceNotice.handedTo}
       />
-      {terminalLogOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="flex max-h-[min(560px,80vh)] w-full max-w-md flex-col rounded-lg border border-[#E4E4E7] bg-white shadow-lg">
-            <div className="flex items-center justify-between gap-2 border-b border-[#E4E4E7] px-4 py-3">
-              <h3 className="text-[14px] font-semibold text-[#18181B]">动态</h3>
-              <Button type="button" variant="outline" size="sm" onClick={() => setTerminalLogOpen(false)}>
-                关闭
-              </Button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-              <StageActivityTimeline activities={activities} />
-            </div>
-          </div>
-        </div>
-      ) : null}
       {terminalImportOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
           <div className="w-full max-w-sm rounded-lg border border-[#E4E4E7] bg-white p-4 shadow-lg">

@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { ExportEntryButton } from '@/concepts/concept05/export'
-import { NotificationBell } from '@/concepts/concept05/notifications/NotificationBell'
 import { useConcept05 } from '../Concept05Provider'
 import {
   canCreateConcept05Project,
@@ -10,7 +8,7 @@ import {
 import { CreateProjectDialog } from '../roleJourney/CreateProjectDialog'
 import { FlowConfigDialog } from '../roleJourney/FlowConfigDialog'
 
-/** Concept 05 home header — 工作总览：搜索 / 导出 / 后台配置 / 发起 / 消息铃铛. */
+/** Concept 05 home header — 后台配置 / 发起项目. */
 export function Concept05Header() {
   const { projects } = useConcept05()
   const [createOpen, setCreateOpen] = useState(false)
@@ -22,10 +20,9 @@ export function Concept05Header() {
     <header className="shrink-0 border-b border-[#E3E7EA] bg-white px-8">
       <div className="flex h-14 items-center gap-x-4">
         <h1 className="text-[18px] leading-[26px] font-semibold tracking-tight text-[#002D54]">
-          工作总览
+          项目动态
         </h1>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <ExportEntryButton className="h-9 rounded-lg border-[#E3E7EA] px-2.5 text-[13px] font-medium text-[#002D54] hover:bg-[#F4F7F9]" />
           {showFlowConfig ? (
             <Button
               type="button"
@@ -47,7 +44,6 @@ export function Concept05Header() {
               发起项目
             </Button>
           ) : null}
-          <NotificationBell />
         </div>
       </div>
       <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
