@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { STAGES } from '@/data/stages'
 import { useConcept05 } from '@/concepts/concept05/Concept05Provider'
 import {
   defaultDensityDateRange,
@@ -10,13 +9,12 @@ import {
   sortPortfolioProjects,
 } from '@/concepts/concept05/portfolio/sortPortfolioProjects'
 import { isProjectEnded } from '@/concepts/concept05/roleJourney/projectStore'
-import { ownedStageIdsForRole } from '@/concepts/concept05/roleJourney/stageOwnership'
 import { useConcept05Role } from '@/concepts/concept05/roleJourney/roleStore'
 import { cn } from '@/lib/utils'
 import { useLayoutA } from './LayoutAContext'
 import { LayoutALifecycleRow, LayoutAStageHeader } from './LayoutALifecycleRow'
 import { HomeCompactGantt } from './HomeCompactGantt'
-import { a04, ownershipColStyle } from './tokens'
+import { a04 } from './tokens'
 
 export type HomePortfolioViewId = 'lifecycle' | 'density' | 'timeline'
 
@@ -92,34 +90,8 @@ function LifecycleHomeView() {
       role.id,
     ],
   )
-  /** Ambient bands under this persona’s owned stages (Steven → 需求 + 可行). */
-  const mineStageIndexes = useMemo(() => {
-    const owned = new Set(ownedStageIdsForRole(role))
-    return STAGES.map((s, i) => (owned.has(s.id) ? i : -1)).filter((i) => i >= 0)
-  }, [role])
-
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
-      <div
-        className="pointer-events-none absolute inset-0 z-0 grid gap-2"
-        style={{ gridTemplateColumns: 'minmax(156px, 176px) minmax(0, 1fr)' }}
-        aria-hidden
-      >
-        <div />
-        <div className="relative min-w-0">
-          {mineStageIndexes.map((index) => {
-            const style = ownershipColStyle(index)
-            return (
-              <div
-                key={STAGES[index].id}
-                className={cn('absolute inset-y-0', a04.mineCol)}
-                style={{ left: style.left, width: style.width }}
-              />
-            )
-          })}
-        </div>
-      </div>
-
+    <div className="relative flex min-h-0 flex-1 flex-col bg-white">
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col">
         <div className="shrink-0 bg-white">
           <LayoutAStageHeader />
@@ -129,7 +101,7 @@ function LifecycleHomeView() {
         ) : (
           <div
             className={cn(
-              'relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto',
+              'relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white',
               '[scrollbar-width:none] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0',
             )}
           >
