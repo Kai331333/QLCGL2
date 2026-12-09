@@ -1,4 +1,3 @@
-import { Input } from '@/components/ui/input'
 import { useConcept05 } from '@/concepts/concept05/Concept05Provider'
 import { sharesStevenPortfolio } from '@/concepts/concept05/roleJourney/permissions'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -6,7 +5,7 @@ import { HomePortfolioActiveView } from './HomePortfolioViews'
 import { DemandOwnerEmptyPortfolio } from './DemandOwnerEmptyState'
 
 export function LayoutAPortfolio() {
-  const { projects, filteredProjects, query, setQuery, region, setRegion } = useConcept05()
+  const { projects, filteredProjects, query, region, setQuery, setRegion } = useConcept05()
 
   const demandEmpty = sharesStevenPortfolio() && projects.length === 0
   if (demandEmpty) {
@@ -22,18 +21,8 @@ export function LayoutAPortfolio() {
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center">
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="搜索项目…"
-          aria-label="项目搜索"
-          className="h-10 w-full max-w-[420px] rounded-lg border-[#E3E7EA] bg-white text-[14px] text-[#1F2A37] placeholder:text-[#9099A3] focus-visible:border-[#002D54] focus-visible:ring-[#002D54]/20"
-        />
-      </div>
-
       <TooltipProvider delayDuration={120} skipDelayDuration={80}>
-        <div className="relative mt-3 flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-[#E4E4E7] bg-white px-3 pt-1.5 pb-0.5">
+        <div className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-[#E4E4E7] bg-white px-3 pt-1.5 pb-0.5">
           {filteredZero ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 py-10 text-center">
               <p className="text-[13px] font-medium text-[#3F3F46]">没有符合条件的项目</p>

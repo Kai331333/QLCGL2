@@ -66,9 +66,15 @@ export function LayoutALifecycleRow({ project }: { project: Project }) {
   const currentIdx = STAGES.findIndex((s) => s.id === project.currentStageId)
   const currentStage = project.stages.find((s) => s.id === project.currentStageId)!
   const restingLabel = restingStageLabel(currentStage)
-  // 「已提交」under 终端 / 协议签署 is per-role — 王悦提交 ≠ 蘑菇提交.
-  const terminalBizSubmitted =
-    role.id === 'regional_commerce' && Boolean(bucket.meta?.terminalBizFeedbackLocked)
+  // 终端小字：配送已提交则只显示配送；否则终端已提交显示终端（· 居中点）.
+  const terminalSubmitLabel =
+    role.id === 'regional_commerce'
+      ? bucket.meta?.distributionFeedbackLocked
+        ? '已提交·配送'
+        : bucket.meta?.terminalBizFeedbackLocked
+          ? '已提交·终端'
+          : null
+      : null
   const paymentSkipped = Boolean(project.stages.find((s) => s.id === 'payment')?.skipped)
   const projectEnded = Boolean(bucket.meta?.ended)
   // 跳过返利 + 项目结束后，协议签署小字统一为「项目结束」（替换已提交）.
@@ -160,9 +166,9 @@ export function LayoutALifecycleRow({ project }: { project: Project }) {
                     跳过
                   </div>
                 ) : stage.id === 'terminal' ? (
-                  terminalBizSubmitted ? (
+                  terminalSubmitLabel ? (
                     <div className="absolute top-[26px] z-[1] w-full px-0.5 text-center text-[10px] font-medium leading-[1.25] text-[#002D54]">
-                      已提交
+                      {terminalSubmitLabel}
                     </div>
                   ) : null
                 ) : stage.id === 'contract' ? (

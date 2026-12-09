@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
@@ -11,7 +11,10 @@ import {
   canEditAgreementStage,
   isRegionalCommerceRole,
 } from '@/concepts/concept05/roleJourney/permissions'
-import { AgreementTrackingBoard } from './AgreementTrackingBoard'
+import {
+  AgreementTrackingBoard,
+  type AgreementOverviewStats,
+} from './AgreementTrackingBoard'
 
 /** 商务协议准备：仅空值与未签署. */
 const COMMERCE_PREPARE_STAGES: AgreementStageValue[] = ['未签署']
@@ -149,6 +152,7 @@ const AGREEMENT_SIGN_ROWS: AgreementSignRow[] = [
  */
 export function AgreementSignPanel({ projectId }: { projectId: string }) {
   const isWangYue = isRegionalCommerceRole()
+  const [ledgerOverview, setLedgerOverview] = useState<AgreementOverviewStats | null>(null)
 
   if (isWangYue) {
     return (
@@ -163,7 +167,10 @@ export function AgreementSignPanel({ projectId }: { projectId: string }) {
   return (
     <AgreementTrackingBoard
       projectId={projectId}
-      prepareContent={<AgreementFigureTwoTable projectId={projectId} />}
+      overviewStats={ledgerOverview}
+      prepareContent={
+        <AgreementFigureTwoTable projectId={projectId} onOverviewChange={setLedgerOverview} />
+      }
     />
   )
 }
@@ -501,6 +508,20 @@ function receivedStatus(row: LedgerRow) {
   return ''
 }
 
+/** 协议概览：按下方签署台账行实时汇总. */
+function overviewFromLedger(rows: LedgerRow[]): AgreementOverviewStats {
+  const issued = rows.length
+  const ok = rows.filter((row) => receivedStatus(row) === '拜耳收到协议').length
+  const open = Math.max(0, issued - ok)
+  return {
+    items: [{ name: LEDGER_AGREEMENT_NAME, count: String(issued) }],
+    okCount: String(ok),
+    openCount: String(open),
+    frequency: '季度',
+    returnRate: issued === 0 ? '—' : `${Math.round((ok / issued) * 100)}%`,
+  }
+}
+
 const LEDGER_ROWS: LedgerRow[] = [
   // 置顶示例：未签署 / 两行全 Y / 一行含 N
   ledgerRow(1, '华东医药股份有限公司', '王悦', '', {
@@ -568,7 +589,13 @@ function copyLedgerRow(row: LedgerRow, id: string): LedgerRow {
   return next
 }
 
-function AgreementFigureTwoTable({ projectId: _projectId }: { projectId: string }) {
+function AgreementFigureTwoTable({
+  projectId: _projectId,
+  onOverviewChange,
+}: {
+  projectId: string
+  onOverviewChange?: (stats: AgreementOverviewStats) => void
+}) {
   const [query, setQuery] = useState('')
   const [uploads, setUploads] = useState<string[]>([])
   const [ledger, setLedger] = useState<LedgerRow[]>(LEDGER_ROWS)
@@ -576,6 +603,10 @@ function AgreementFigureTwoTable({ projectId: _projectId }: { projectId: string 
   const [editingIds, setEditingIds] = useState<string[]>([])
   const [saveHint, setSaveHint] = useState('')
   const importRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    onOverviewChange?.(overviewFromLedger(ledger))
+  }, [ledger, onOverviewChange])
 
   const rows = useMemo(() => {
     const text = query.trim().toLowerCase()
@@ -645,19 +676,11 @@ function AgreementFigureTwoTable({ projectId: _projectId }: { projectId: string 
 
   return (
     <section className="space-y-3">
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-1">
         <h3 className="flex items-center gap-2.5 text-[16px] font-semibold leading-6 text-black">
           <span className="h-4 w-[3px] rounded-full bg-[#002D54]" aria-hidden />
           协议签署 ({rows.length})
         </h3>
-        <Button
-          type="button"
-          size="sm"
-          className="h-8 bg-[#E20044] px-3 text-[12px] text-white hover:bg-[#C4003A]"
-          onClick={saveTable}
-        >
-          保存
-        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -698,6 +721,14 @@ function AgreementFigureTwoTable({ projectId: _projectId }: { projectId: string 
           导出
         </Button>
         {saveHint ? <span className="text-[11px] text-[#71717A]">{saveHint}</span> : null}
+        <Button
+          type="button"
+          size="sm"
+          className="ml-auto h-8 bg-[#E20044] px-3 text-[12px] text-white hover:bg-[#C4003A]"
+          onClick={saveTable}
+        >
+          保存
+        </Button>
       </div>
 
       {uploads.length > 0 ? (
@@ -740,6 +771,7 @@ function AgreementFigureTwoTable({ projectId: _projectId }: { projectId: string 
                     const editable = canEditCell(row, column.key)
                     const ynOnly = editable && isYnKey(column.key)
                     const alertText = value === 'N' || value === '有误' || value === '未签署'
+                    const noteKeepBlack = column.key === 'note' && Boolean(row.unsigned)
                     return (
                       <td
                         key={column.key}
@@ -748,9 +780,11 @@ function AgreementFigureTwoTable({ projectId: _projectId }: { projectId: string 
                           center && 'text-center',
                           alertText
                             ? 'font-medium text-[#B91C1C]'
-                            : locked
-                              ? 'text-[#A1A1AA]'
-                              : 'text-[#262626]',
+                            : noteKeepBlack
+                              ? 'text-[#262626]'
+                              : locked
+                                ? 'text-[#A1A1AA]'
+                                : 'text-[#262626]',
                         )}
                       >
                         {ynOnly ? (

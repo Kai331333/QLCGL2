@@ -162,6 +162,14 @@ export const Download = (props: IconProps) => (
   </Icon>
 )
 
+export const Search = (props: IconProps) => (
+  <Icon strokeWidth={2} {...props}>
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </Icon>
+)
+export const SearchIcon = Search
+
 /** Expand / open full content */
 export const Maximize2 = (props: IconProps) => (
   <Icon {...props}>

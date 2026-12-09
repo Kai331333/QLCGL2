@@ -349,16 +349,27 @@ function issuedCountLabel(rows: AgreementRow[]) {
   return String(sent.length)
 }
 
+export type AgreementOverviewStats = {
+  items: Array<{ name: string; count: string }>
+  okCount: string
+  openCount: string
+  frequency: string
+  returnRate: string
+}
+
 /** 协议签署节点：概览指标与追踪闭环；协议准备步可嵌入签署表格. */
 export function AgreementTrackingBoard({
   stepId,
   projectId,
   prepareContent,
+  overviewStats,
   variant = 'admin',
 }: {
   stepId?: AgreementStepId
   projectId?: string
   prepareContent?: ReactNode
+  /** 若传入，协议概览优先使用签署台账汇总. */
+  overviewStats?: AgreementOverviewStats | null
   variant?: 'admin' | 'commerce'
 }) {
   const role = useConcept05Role()
@@ -414,6 +425,13 @@ export function AgreementTrackingBoard({
   const openRows = sentRows.filter((row) => !returnedOk(row))
   const returnRate =
     sentRows.length === 0 ? '—' : `${Math.round((okCount / sentRows.length) * 100)}%`
+  const overview: AgreementOverviewStats = overviewStats ?? {
+    items: issuedByName.length === 0 ? [{ name: '—', count: '—' }] : issuedByName,
+    okCount: String(okCount),
+    openCount: String(Math.max(0, sentRows.length - okCount)),
+    frequency: frequencyText(ordered),
+    returnRate,
+  }
 
   function patch(id: string, partial: Partial<AgreementRow>) {
     if (!canEdit) return
@@ -449,11 +467,11 @@ export function AgreementTrackingBoard({
             </h3>
           </div>
           <AgreementOverviewPanel
-            items={issuedByName.length === 0 ? [{ name: '—', count: '—' }] : issuedByName}
-            okCount={String(okCount)}
-            openCount={String(Math.max(0, sentRows.length - okCount))}
-            frequency={frequencyText(ordered)}
-            returnRate={returnRate}
+            items={overview.items}
+            okCount={overview.okCount}
+            openCount={overview.openCount}
+            frequency={overview.frequency}
+            returnRate={overview.returnRate}
           />
         </section>
       )}

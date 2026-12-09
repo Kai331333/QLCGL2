@@ -209,9 +209,15 @@ function LifecycleRow({
   const currentStage = project.stages.find((s) => s.id === project.currentStageId)!
   const restingLabel = restingStageLabel(currentStage)
   const bucket = useDemandBucket(project.id)
-  // 「已提交」under 终端 / 协议签署 is per-role — 王悦提交 ≠ 蘑菇提交.
-  const terminalBizSubmitted =
-    role.id === 'regional_commerce' && Boolean(bucket.meta?.terminalBizFeedbackLocked)
+  // 终端小字：配送已提交则只显示配送；否则终端已提交显示终端（· 居中点）.
+  const terminalSubmitLabel =
+    role.id === 'regional_commerce'
+      ? bucket.meta?.distributionFeedbackLocked
+        ? '已提交·配送'
+        : bucket.meta?.terminalBizFeedbackLocked
+          ? '已提交·终端'
+          : null
+      : null
   const paymentSkipped = Boolean(project.stages.find((s) => s.id === 'payment')?.skipped)
   const projectEnded = Boolean(bucket.meta?.ended) || isProjectEnded(project.id)
   const contractEndedLabel =
@@ -292,9 +298,9 @@ function LifecycleRow({
                     跳过
                   </div>
                 ) : stage.id === 'terminal' ? (
-                  terminalBizSubmitted ? (
+                  terminalSubmitLabel ? (
                     <div className="absolute top-[22px] z-[1] w-full text-center text-[10px] font-medium leading-tight text-[#18181B]">
-                      已提交
+                      {terminalSubmitLabel}
                     </div>
                   ) : null
                 ) : stage.id === 'contract' ? (
